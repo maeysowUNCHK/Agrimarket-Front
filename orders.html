@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriMarket — Mes commandes</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="bg-green-600 text-white px-4 py-3 flex items-center gap-3">
+    <a href="index.html" class="text-lg">←</a>
+    <h1 class="flex-1 font-semibold text-base">Mes commandes</h1>
+  </div>
+
+  <div class="app-body">
+    <div class="flex border-b sticky top-0 bg-white z-10" id="tabs">
+      <button data-tab="Toutes" class="flex-1 py-2 text-sm font-medium border-b-2 border-green-600 text-green-700">Toutes</button>
+      <button data-tab="En cours" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500">En cours</button>
+      <button data-tab="Livrées" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500">Livrées</button>
+      <button data-tab="Annulées" class="flex-1 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500">Annulées</button>
+    </div>
+    <div id="list" class="p-3 space-y-3"></div>
+  </div>
+
+  <nav class="bottom-nav flex">
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catégories</a>
+    <a href="cart.html">Panier</a>
+    <a href="orders.html" class="active">Commandes</a>
+    <a href="vendor-dashboard.html">Profil</a>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+let activeTab = "Toutes";
+
+function matches(order, tab) {
+  if (tab === "Toutes") return true;
+  if (tab === "En cours") return order.status === "En préparation" || order.status === "En livraison";
+  if (tab === "Livrées") return order.status === "Livrée";
+  if (tab === "Annulées") return order.status === "Annulée";
+  return true;
+}
+
+function renderTabs() {
+  document.querySelectorAll("#tabs button").forEach((btn) => {
+    const isActive = btn.dataset.tab === activeTab;
+    btn.className = `flex-1 py-2 text-sm font-medium border-b-2 ${isActive ? "border-green-600 text-green-700" : "border-transparent text-gray-500"}`;
+    btn.onclick = () => {
+      activeTab = btn.dataset.tab;
+      renderTabs();
+      renderList();
+    };
+  });
+}
+
+function renderList() {
+  const orders = getOrders().filter((o) => matches(o, activeTab));
+  const list = document.getElementById("list");
+  if (orders.length === 0) {
+    list.innerHTML = `<p class="text-center text-gray-400 text-sm mt-10">Aucune commande.</p>`;
+    return;
+  }
+  list.innerHTML = orders
+    .map(
+      (o) => `
+    <a href="order-tracking.html?id=${o.id}" class="block border rounded-xl p-3">
+      <div class="flex justify-between items-start">
+        <div>
+          <p class="font-medium text-sm">#${o.id}</p>
+          <p class="text-xs text-gray-400">${new Date(o.date).toLocaleDateString("fr-FR")}</p>
+        </div>
+        <span class="text-xs px-2 py-1 rounded-full font-medium ${statusBadgeClass(o.status)}">${o.status}</span>
+      </div>
+      <div class="flex justify-between items-center mt-2">
+        <p class="text-sm text-gray-600">${o.items.length} article(s)</p>
+        <p class="font-semibold text-sm text-green-700">${formatFCFA(o.total)}</p>
+      </div>
+    </a>`
+    )
+    .join("");
+}
+
+renderTabs();
+renderList();
+</script>
+</body>
+</html>

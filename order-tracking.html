@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriMarket — Suivi de commande</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="bg-green-600 text-white px-4 py-3 flex items-center gap-3">
+    <a href="orders.html" class="text-lg">←</a>
+    <h1 class="flex-1 font-semibold text-base">Suivi de commande</h1>
+  </div>
+
+  <div class="app-body p-4">
+    <div id="content"></div>
+  </div>
+
+  <div id="footer" class="border-t bg-white p-3"></div>
+
+  <nav class="bottom-nav flex">
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catégories</a>
+    <a href="cart.html">Panier</a>
+    <a href="orders.html" class="active">Commandes</a>
+    <a href="vendor-dashboard.html">Profil</a>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+const id = new URLSearchParams(window.location.search).get("id");
+const orders = getOrders();
+const order = orders.find((o) => o.id === id) || orders[0];
+
+document.getElementById("content").innerHTML = !order
+  ? `<p class="text-center text-gray-400 text-sm mt-16">Aucune commande à suivre.</p>`
+  : `
+  <p class="font-semibold">Commande #${order.id}</p>
+  <p class="text-xs text-gray-500 mb-4">Passée le ${formatDateFr(new Date(order.date))}</p>
+
+  <div class="space-y-0">
+    ${order.steps
+      .map((s, idx) => `
+      <div class="flex gap-3">
+        <div class="flex flex-col items-center">
+          <div class="w-3 h-3 mt-1 rounded-full ${
+            s.cancelled ? "bg-red-500" : s.done ? "bg-green-600" : "bg-gray-200"
+          }"></div>
+          ${idx < order.steps.length - 1 ? `<div class="w-0.5 flex-1 ${s.done ? "bg-green-600" : "bg-gray-200"}" style="min-height:28px"></div>` : ""}
+        </div>
+        <div class="pb-6">
+          <p class="text-sm font-medium ${s.current ? "text-green-700" : ""}">${s.label}</p>
+          <p class="text-xs text-gray-400">${s.date}</p>
+        </div>
+      </div>`)
+      .join("")}
+  </div>
+
+  <div class="border rounded-xl p-3 mt-2 text-sm space-y-1">
+    <p class="font-semibold mb-1">Détails</p>
+    <div class="flex justify-between"><span class="text-gray-500">Total</span><span class="font-semibold text-green-700">${formatFCFA(order.total)}</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Paiement</span><span>${order.payment}</span></div>
+    <div class="flex justify-between"><span class="text-gray-500">Adresse</span><span class="text-right">${order.address}</span></div>
+  </div>
+`;
+
+document.getElementById("footer").innerHTML = `<button onclick="alert('Le vendeur a été contacté.')" class="w-full bg-green-600 text-white rounded-xl py-3 font-semibold">Contacter le vendeur</button>`;
+</script>
+</body>
+</html>

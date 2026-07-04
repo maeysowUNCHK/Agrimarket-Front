@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriMarket — Statistiques</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="bg-green-600 text-white px-4 py-3 flex items-center gap-3">
+    <a href="vendor-dashboard.html" class="text-lg">←</a>
+    <h1 class="flex-1 font-semibold text-base">Statistiques</h1>
+    <select class="bg-white/20 text-white text-xs rounded-full px-2 py-1 outline-none">
+      <option>Ce mois</option>
+      <option>Ce trimestre</option>
+      <option>Cette année</option>
+    </select>
+  </div>
+
+  <div class="app-body p-3 space-y-4">
+    <div class="grid grid-cols-2 gap-3" id="kpis"></div>
+
+    <div class="border rounded-xl p-3">
+      <p class="font-semibold text-sm mb-3">Évolution des ventes</p>
+      <svg viewBox="0 0 300 120" class="w-full h-32">
+        <polyline fill="none" stroke="#16a34a" stroke-width="3" points="POINTS"></polyline>
+      </svg>
+      <div class="flex justify-between text-[10px] text-gray-400 mt-1" id="xlabels"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav flex">
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commandes</a>
+    <a href="vendor-stats.html" class="active">Statistiques</a>
+    <a href="vendor-dashboard.html">Plus</a>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+const kpis = [
+  { label: "Ventes totales", value: formatFCFA(VENDOR.revenue) },
+  { label: "Commandes", value: `${VENDOR.ordersCount} commandes` },
+  { label: "Nouveaux clients", value: `${VENDOR.newClients} clients` },
+  { label: "Note moyenne", value: `${VENDOR.rating} / 5 (${VENDOR.reviews})` },
+];
+
+document.getElementById("kpis").innerHTML = kpis
+  .map(
+    (k) => `
+  <div class="border rounded-xl p-3">
+    <p class="text-sm font-semibold">${k.value}</p>
+    <p class="text-xs text-gray-500">${k.label}</p>
+  </div>`
+  )
+  .join("");
+
+const max = Math.max(...SALES_EVOLUTION.map((s) => s.value));
+const points = SALES_EVOLUTION.map((s, i) => {
+  const x = (i / (SALES_EVOLUTION.length - 1)) * 300;
+  const y = 110 - (s.value / max) * 100;
+  return `${x},${y}`;
+}).join(" ");
+
+document.querySelector("polyline").setAttribute("points", points);
+document.getElementById("xlabels").innerHTML = SALES_EVOLUTION.map((s) => `<span>${s.label}</span>`).join("");
+</script>
+</body>
+</html>

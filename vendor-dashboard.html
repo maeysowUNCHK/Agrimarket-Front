@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriMarket — Tableau de bord vendeur</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="bg-green-600 text-white px-4 py-4">
+    <p class="font-semibold text-sm">Tableau de bord</p>
+    <p class="text-xs text-green-100" id="vendorName"></p>
+  </div>
+
+  <div class="app-body p-3 space-y-4">
+    <div class="grid grid-cols-2 gap-3" id="menu"></div>
+  </div>
+
+  <nav class="bottom-nav flex">
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Produits</a>
+    <a href="orders.html">Commandes</a>
+    <a href="vendor-stats.html">Statistiques</a>
+    <a href="vendor-dashboard.html" class="active">Plus</a>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+document.getElementById("vendorName").textContent = `${VENDOR.name} · ${VENDOR.region}`;
+
+const items = [
+  { label: "Mes produits", sub: `${getAllProducts().length} produits`, href: "products.html" },
+  { label: "Mes commandes", sub: `${getOrders().length} nouvelles`, href: "orders.html" },
+  { label: "Statistiques", sub: "Voir les ventes", href: "vendor-stats.html" },
+  { label: "Avis clients", sub: `${VENDOR.rating} / 5 (${VENDOR.reviews})`, href: "vendor-stats.html" },
+  { label: "Revenus", sub: formatFCFA(VENDOR.revenue), href: "vendor-stats.html" },
+  { label: "Paramètres", sub: "Mon compte", href: "#" },
+];
+
+document.getElementById("menu").innerHTML = items
+  .map(
+    (i) => `
+  <a href="${i.href}" class="border rounded-xl p-4 flex flex-col gap-1">
+    <span class="font-medium text-sm">${i.label}</span>
+    <span class="text-xs text-gray-500">${i.sub}</span>
+  </a>`
+  )
+  .join("");
+</script>
+</body>
+</html>

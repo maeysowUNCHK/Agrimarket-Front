@@ -1,0 +1,73 @@
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #f3f4f6;
+}
+
+.app-frame {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 0 30px rgba(0, 0, 0, 0.08);
+}
+
+.app-body {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 84px;
+}
+
+.bottom-nav {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: #6b7280;
+  flex: 1;
+  padding: 8px 0;
+}
+
+.bottom-nav a.active {
+  color: #16a34a;
+  font-weight: 600;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.chat-bubble-bot {
+  background: #ffffff;
+  border-radius: 0 12px 12px 12px;
+}
+
+.chat-bubble-user {
+  background: #d9fdd3;
+  border-radius: 12px 0 12px 12px;
+}
+
+.qty-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+}
+
+@keyframes growBar {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}

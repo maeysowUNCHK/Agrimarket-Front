@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriMarket — Mon panier</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+<div class="app-frame">
+
+  <div class="bg-green-600 text-white px-4 py-3 flex items-center gap-3">
+    <a href="products.html" class="text-lg">←</a>
+    <h1 class="flex-1 font-semibold text-base">Mon panier</h1>
+  </div>
+
+  <div class="app-body">
+    <div id="items" class="p-3 space-y-3"></div>
+    <div id="summary" class="p-3"></div>
+  </div>
+
+  <div id="footer" class="border-t bg-white p-3"></div>
+
+  <nav class="bottom-nav flex">
+    <a href="index.html">Accueil</a>
+    <a href="products.html">Catégories</a>
+    <a href="cart.html" class="active">Panier</a>
+    <a href="orders.html">Commandes</a>
+    <a href="vendor-dashboard.html">Profil</a>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+function render() {
+  const cart = getCart();
+  const itemsEl = document.getElementById("items");
+  const summaryEl = document.getElementById("summary");
+  const footerEl = document.getElementById("footer");
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<p class="text-center text-gray-400 text-sm mt-16">Votre panier est vide.</p>`;
+    summaryEl.innerHTML = "";
+    footerEl.innerHTML = `<a href="products.html" class="block w-full bg-green-600 text-white text-center rounded-xl py-3 font-semibold">Voir les produits</a>`;
+    return;
+  }
+
+  itemsEl.innerHTML = cart
+    .map((i) => {
+      const p = getProductById(i.id);
+      return `
+      <div class="flex items-center gap-3 border rounded-xl p-3">
+        <div class="w-14 h-14 rounded-lg bg-gray-50 flex items-center justify-center text-2xl">${p.image}</div>
+        <div class="flex-1">
+          <p class="font-medium text-sm">${p.name}</p>
+          <p class="text-green-700 font-semibold text-sm">${formatFCFA(p.price)} / ${p.unit}</p>
+          <select data-qty="${p.id}" class="mt-1 text-xs border rounded px-2 py-1">
+            ${[1, 2, 3, 4, 5].map((n) => `<option value="${n}" ${n === i.qty ? "selected" : ""}>${n} ${p.unit}</option>`).join("")}
+          </select>
+        </div>
+        <div class="text-right">
+          <button data-remove="${p.id}" class="text-xs text-gray-400 underline">Retirer</button>
+          <p class="font-semibold text-sm mt-2">${formatFCFA(p.price * i.qty)}</p>
+        </div>
+      </div>`;
+    })
+    .join("");
+
+  const subtotal = cartSubtotal();
+  const deliveryFee = 500;
+  const total = subtotal + deliveryFee;
+
+  summaryEl.innerHTML = `
+    <div class="border-t pt-3 space-y-1 text-sm">
+      <div class="flex justify-between"><span class="text-gray-500">Sous-total</span><span>${formatFCFA(subtotal)}</span></div>
+      <div class="flex justify-between"><span class="text-gray-500">Frais de livraison</span><span>${formatFCFA(deliveryFee)}</span></div>
+      <div class="flex justify-between font-bold text-base pt-1"><span>Total</span><span class="text-green-700">${formatFCFA(total)}</span></div>
+    </div>
+  `;
+
+  footerEl.innerHTML = `<a href="checkout.html" class="block w-full bg-green-600 text-white text-center rounded-xl py-3 font-semibold">Valider la commande</a>`;
+
+  itemsEl.querySelectorAll("[data-qty]").forEach((sel) => {
+    sel.onchange = () => {
+      updateCartQty(sel.dataset.qty, parseInt(sel.value, 10));
+      render();
+    };
+  });
+  itemsEl.querySelectorAll("[data-remove]").forEach((btn) => {
+    btn.onclick = () => {
+      removeFromCart(btn.dataset.remove);
+      render();
+    };
+  });
+}
+
+render();
+</script>
+</body>
+</html>
